@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1075984231424",
+    "project_id": "bubo-book-app",
+    "storage_bucket": "bubo-book-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1075984231424:android:e619a97dc864c6485abce5",
+        "android_client_info": {
+          "package_name": "com.example.book_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDz-IovxKaAd81VmWrit_KSDBVXdVYS9nc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
