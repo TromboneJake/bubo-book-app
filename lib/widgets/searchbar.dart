@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:book_app/screens/book_info.dart';
 import 'package:book_app/screens/full_search_results.dart';
+import 'package:chopper/chopper.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'dart:convert';
@@ -155,7 +156,8 @@ class _SearchbarState extends State<Searchbar> {
                                   child: CircularProgressIndicator(),
                                 ),
                               )
-                              : Column(
+                              : _suggestions.isNotEmpty
+                              ? Column(
                                 children: [
                                   ListView.builder(
                                     padding: EdgeInsets.zero,
@@ -231,6 +233,9 @@ class _SearchbarState extends State<Searchbar> {
                                     child: Text('See all results...'),
                                   ),
                                 ],
+                              )
+                              : ListTile(
+                                title: Text('No results for \'$_latestQuery\''),
                               ),
                     ),
                   ),
