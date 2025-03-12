@@ -146,12 +146,14 @@ class _BookInfoScreenState extends ConsumerState<BookInfoScreen> {
     }
 
     // Get Cover Art from Covers API
-    if (isbn != null) {
-      coverUrl =
-          'http://covers.openlibrary.org/b/isbn/$isbn-M.jpg'; // Medium Size
-    } else if (widget.searchResult['cover_i'] != null) {
+    // This may return a different cover than the one from search
+    //since it tries to use ISBN, where search uses cover_i
+    if (widget.searchResult['cover_i'] != null) {
       coverUrl =
           'http://covers.openlibrary.org/b/id/${widget.searchResult['cover_i']}-M.jpg';
+    } else if (isbn != null) {
+      coverUrl =
+          'http://covers.openlibrary.org/b/isbn/$isbn-M.jpg'; // Medium Size
     }
     // Get Description and Rating info from Works API
     if (workKey != null) {

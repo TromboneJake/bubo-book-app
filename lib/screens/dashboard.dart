@@ -148,7 +148,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   await ref
                                       .read(bookRepositoryProvider)
                                       .syncBookLists();
-                                  ref.refresh(bookListsProvider);
+                                  final _ = ref.refresh(bookListsProvider);
                                   await Future.delayed(
                                     const Duration(seconds: 1),
                                   );
