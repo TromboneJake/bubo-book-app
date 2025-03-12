@@ -19,6 +19,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   late Future<String> _usernameFuture;
+  bool _isSyncing = false;
 
   @override
   void initState() {
@@ -50,7 +51,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).value;
     final habitData = ref.watch(habitProvider);
-    final bookListsAsync = ref.watch(bookListsProvider);
+    final bookListsAsync = ref.watch(bookListsProvider); // Use cache by default
 
     // This should never trigger
     if (user == null) {
@@ -109,12 +110,61 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 padding: const EdgeInsets.all(15.0),
                 child: const Divider(),
               ),
-              Text(
-                'Reading Lists',
-                style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    'Reading Lists',
+                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 120,
+                    height: 36,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child:
+                          _isSyncing
+                              ? Padding(
+                                padding: const EdgeInsets.only(right: 17.0),
+                                child: SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  key: ValueKey<int>(1),
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2.0,
+                                  ),
+                                ),
+                              )
+                              : TextButton.icon(
+                                key: ValueKey<int>(0),
+                                onPressed: () async {
+                                  setState(() {
+                                    _isSyncing = true;
+                                  });
+                                  await ref
+                                      .read(bookRepositoryProvider)
+                                      .syncBookLists();
+                                  ref.refresh(bookListsProvider);
+                                  await Future.delayed(
+                                    const Duration(seconds: 1),
+                                  );
+                                  setState(() {
+                                    _isSyncing = false;
+                                  });
+                                },
+                                label: const Text('Sync lists'),
+                                icon: const Icon(Icons.sync_rounded),
+                                style: ButtonStyle(
+                                  iconAlignment: IconAlignment.end,
+                                ),
+                              ),
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 6),
