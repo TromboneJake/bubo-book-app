@@ -1,4 +1,3 @@
-import 'package:book_app/providers/auth_provider.dart';
 import 'package:book_app/providers/book_list_provider.dart';
 import 'package:book_app/providers/user_provider.dart';
 import 'package:book_app/widgets/book_list.dart';
@@ -18,13 +17,12 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  late Future<String> _usernameFuture;
+  // late Future<String> _usernameFuture;
   bool _isSyncing = false;
 
   @override
   void initState() {
     super.initState();
-    _usernameFuture = ref.read(userProvider);
   }
 
   void _onDateToggled(DateTime date, bool value) {
@@ -49,16 +47,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider).value;
+    final userState = ref.watch(userProvider);
     final habitData = ref.watch(habitProvider);
-    final bookListsAsync = ref.watch(bookListsProvider); // Use cache by default
+    final bookLists = ref.watch(bookListsProvider); // Use cache by default
 
-    // This should never trigger
-    if (user == null) {
+    if (userState.isLoading) {
       return Scaffold(
-        body: Center(child: Text('Please log in to view your lists')),
+        body: Center(child: CircularProgressIndicator.adaptive()),
       );
     }
+
+    if (userState.error != null) {
+      return Scaffold(
+        body: Center(child: Text('Error loading profile. Try again later.')),
+      );
+    }
+
+    final username = userState.username ?? 'User';
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -67,36 +72,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FutureBuilder<String>(
-                future: _usernameFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Text(
-                      'Welcome back, Loading...',
-                      style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    );
-                  }
-                  if (snapshot.hasError) {
-                    return Text(
-                      'Welcome back, Error!',
-                      style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    );
-                  }
-                  final username = snapshot.data ?? ''; //fallback to nothing
-                  return Text(
-                    'Welcome back, $username',
-                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  );
-                },
+              Text(
+                'Welcome back, $username',
+                style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
               const SizedBox(height: 20),
               HabitTrackerWidget(
@@ -107,7 +88,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 filledColor: Theme.of(context).colorScheme.primary,
               ),
               Padding(
-                padding: const EdgeInsets.all(15.0),
+                padding: const EdgeInsets.all(8.0),
                 child: const Divider(),
               ),
               Row(
@@ -146,7 +127,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     _isSyncing = true;
                                   });
                                   await ref
-                                      .read(bookRepositoryProvider)
+                                      .read(bookListsProvider.notifier)
                                       .syncBookLists();
                                   final _ = ref.refresh(bookListsProvider);
                                   await Future.delayed(
@@ -154,6 +135,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   );
                                   setState(() {
                                     _isSyncing = false;
+                                    ScaffoldMessenger.of(
+                                      context,
+                                    ).clearSnackBars();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        duration: Duration(seconds: 2),
+                                        behavior: SnackBarBehavior.floating,
+                                        content: const Text('Lists synced'),
+                                      ),
+                                    );
                                   });
                                 },
                                 label: const Text('Sync lists'),
@@ -168,20 +159,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
 
               const SizedBox(height: 6),
-              bookListsAsync.when(
-                data:
-                    (lists) =>
-                        lists.isEmpty
-                            ? const Text('No lists found')
-                            : Column(
-                              children:
-                                  lists
-                                      .map((list) => BookListWidget(list: list))
-                                      .toList(),
-                            ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stack) => Text('Error: $error'),
-              ),
+
+              bookLists.isEmpty
+                  ? const Text('No lists found')
+                  : Column(
+                    children:
+                        bookLists
+                            .map((list) => BookListWidget(list: list))
+                            .toList(),
+                  ),
             ],
           ),
         ),

@@ -1,7 +1,7 @@
 import 'package:book_app/screens/dashboard.dart';
 import 'package:book_app/screens/profile.dart';
 import 'package:book_app/screens/stats.dart';
-import 'package:book_app/widgets/searchbar.dart';
+import 'package:book_app/widgets/searchanchorbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,19 +36,22 @@ class _NavigationScreenState extends ConsumerState<NavigationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Bubo', style: TextStyle(fontWeight: FontWeight.bold)),
-        actions:
-            _selectedPageIndex == 0
-                ? [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 16,
-                    ),
-                    child: Searchbar(),
-                  ),
-                ]
-                : [],
+        title: Text(
+          'Bubo',
+          style: Theme.of(context).textTheme.displaySmall!.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.6,
+              child: SearchAnchorBar(),
+            ),
+          ),
+        ],
       ),
       body: activePage,
       bottomNavigationBar: BottomNavigationBar(

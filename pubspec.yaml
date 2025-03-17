@@ -48,6 +48,8 @@ dependencies:
   simple_barcode_scanner: ^0.3.0
   chopper: ^8.1.0
   shared_preferences: ^2.5.2
+  week_number: ^1.1.1
+  fl_chart: ^0.70.2
 
 dev_dependencies:
   flutter_test:

@@ -1,3 +1,5 @@
+import 'package:book_app/enums/theme_modes.dart';
+import 'package:book_app/providers/settings_provider.dart';
 import 'package:book_app/screens/auth.dart';
 import 'package:book_app/screens/navigation.dart';
 import 'package:book_app/screens/splash.dart';
@@ -8,36 +10,40 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final kColorScheme = ColorScheme.fromSeed(
-  seedColor: Color.fromARGB(255, 102, 51, 153),
-);
-final kDarkColorScheme = ColorScheme.fromSeed(
-  brightness: Brightness.dark,
-  seedColor: Color.fromARGB(255, 102, 51, 153),
-);
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
+class MyApp extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+
+    final themeMode = switch (settings.themeMode) {
+      AppThemeMode.light => ThemeMode.light,
+      AppThemeMode.dark => ThemeMode.dark,
+      AppThemeMode.system => ThemeMode.system,
+    };
+
     return MaterialApp(
       title: 'Bubo',
       theme: ThemeData(
-        colorScheme: kColorScheme,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: settings.themeColor.color,
+          brightness: Brightness.light,
+        ),
         textTheme: GoogleFonts.outfitTextTheme(),
       ),
       darkTheme: ThemeData(
-        colorScheme: kDarkColorScheme,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: settings.themeColor.color,
+          brightness: Brightness.dark,
+        ),
         textTheme: GoogleFonts.outfitTextTheme(),
       ),
+      themeMode: themeMode,
       home: StreamBuilder(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (ctx, snapshot) {

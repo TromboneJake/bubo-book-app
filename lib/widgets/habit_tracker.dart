@@ -100,7 +100,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget> {
                 children: [
                   Icon(
                     Icons.auto_stories,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: Theme.of(context).colorScheme.onSecondaryContainer,
                     size: 30,
                   ),
                   SizedBox(width: 10),
@@ -109,7 +109,8 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget> {
                       "Keep up your reading habit!",
                       style: TextStyle(
                         fontSize: 18,
-                        color: Theme.of(context).colorScheme.onSurface,
+                        color:
+                            Theme.of(context).colorScheme.onSecondaryContainer,
                       ),
                     ),
                   ),
@@ -257,45 +258,4 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget> {
       ),
     );
   }
-
-  // Widget _buildReadingGrid() {
-  //   final days = List.generate(
-  //     widget.daysToShow,
-  //     (index) => _today.subtract(Duration(days: widget.daysToShow - 1 - index)),
-  //   );
-
-  //   return SizedBox(
-  //     height: 110, // Set a fixed height
-  //     child: GridView.count(
-  //       controller: widget._gridViewController,
-  //       scrollDirection: Axis.horizontal,
-  //       crossAxisCount: 7,
-  //       shrinkWrap: true,
-  //       padding: EdgeInsets.symmetric(horizontal: 4),
-  //       mainAxisSpacing: 3,
-  //       crossAxisSpacing: 3,
-  //       children:
-  //           days.map((date) {
-  //             final isRead = _isDateRead(date);
-  //             final isToday = _isToday(date);
-
-  //             return Container(
-  //               width: 20,
-  //               height: 20,
-  //               decoration: BoxDecoration(
-  //                 color: isRead ? widget.filledColor : widget.emptyColor,
-  //                 borderRadius: BorderRadius.circular(4),
-  //                 border:
-  //                     isToday
-  //                         ? Border.all(
-  //                           color: Theme.of(context).colorScheme.onSurface,
-  //                           width: 1.5,
-  //                         )
-  //                         : null,
-  //               ),
-  //             );
-  //           }).toList(),
-  //     ),
-  //   );
-  // }
 }

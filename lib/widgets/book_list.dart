@@ -10,6 +10,24 @@ class BookListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    list.books.sort((a, b) {
+      final dateA = a.readDate['endDate'];
+      final dateB = b.readDate['endDate']; // Fallback for null dates
+
+      if (dateA == null && dateB == null) {
+        return 0; // They are equal so keep them in current order
+      }
+
+      if (dateA == null) {
+        return -1; // Put Before Date B
+      }
+      if (dateB == null) {
+        return 1; // Put after Date A
+      }
+
+      return dateB.compareTo(dateA); // Sort descending (most recent first)
+    });
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -39,89 +57,90 @@ class BookListWidget extends StatelessWidget {
             ],
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children:
-                list.books.isEmpty
-                    ? [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Center(
-                          child: Text(
-                            'No books in this list yet',
-                            style: TextStyle(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withAlpha(150),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ]
-                    : list.books
-                        .map((book) {
-                          return Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
+        SizedBox(
+          width: double.infinity,
+          child: Card.outlined(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children:
+                      list.books.isEmpty
+                          ? [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Center(
+                                child: Text(
+                                  'No books in this list yet',
+                                  style: TextStyle(
+                                    color: Theme.of(
                                       context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => BookInfoScreen(
-                                              searchResult: book,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color:
-                                          Theme.of(
-                                            context,
-                                          ).colorScheme.surfaceContainerLow,
-                                      borderRadius: const BorderRadius.only(
-                                        topRight: Radius.circular(8),
-                                        bottomRight: Radius.circular(8),
-                                      ),
-                                    ),
-                                    child: SizedBox(
-                                      height: 150,
-                                      width: 100,
-                                      child: ClipRRect(
-                                        borderRadius: const BorderRadius.only(
-                                          topRight: Radius.circular(8),
-                                          bottomRight: Radius.circular(8),
+                                    ).colorScheme.onSurface.withAlpha(150),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ]
+                          : list.books.map((book) {
+                            return Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => BookInfoScreen(
+                                                searchResult: book,
+                                              ),
                                         ),
-                                        child: Image.network(
-                                          book.coverUrl,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (
-                                            context,
-                                            error,
-                                            stackTrace,
-                                          ) {
-                                            return Image.network(
-                                              'https://placehold.co/100x150/png?text=${book.title}\n${book.authors[0].name}',
-                                            );
-                                          },
+                                      );
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color:
+                                            Theme.of(
+                                              context,
+                                            ).colorScheme.surfaceContainerLow,
+                                        borderRadius: const BorderRadius.all(
+                                          Radius.circular(8),
+                                        ),
+                                      ),
+                                      child: SizedBox(
+                                        height: 150,
+                                        width: 100,
+                                        child: ClipRRect(
+                                          borderRadius: const BorderRadius.all(
+                                            Radius.circular(8),
+                                          ),
+                                          child: Image.network(
+                                            book.coverUrl,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (
+                                              context,
+                                              error,
+                                              stackTrace,
+                                            ) {
+                                              return Image.network(
+                                                'https://placehold.co/100x150/png?text=${book.title}\n${book.authors[0].name}',
+                                              );
+                                            },
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 15),
-                              ],
-                            ),
-                          );
-                        })
-                        .toList()
-                        .reversed
-                        .toList(),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                ),
+              ),
+            ),
           ),
         ),
       ],
